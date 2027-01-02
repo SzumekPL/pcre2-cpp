@@ -309,8 +309,7 @@ private:
                              offset, options, data_.get(), context);
     }
 
-    // Before the first match from an offset > 0. There C checks the UTF-8 only from the offset back by the longest
-    // lookbehind. Nested lookbehinds and \X look further back, and on invalid bytes they leave the subject.
+    // Before the first match from an offset > 0. There C checks only a part of the subject, and the wrapper all of it.
     int checkUtf8()
     {
         std::uint32_t all = 0; // with the options set in the pattern itself, like (*UTF)

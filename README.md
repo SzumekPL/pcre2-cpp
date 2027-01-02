@@ -192,7 +192,7 @@ Except for the differences in the list below, the wrapper returns exactly the sa
 3. **`offset` after the end of the text** is rejected before the call of C, which first adds it to a pointer. The error is the same.
 4. **An object after a move** returns the error `null`.
 5. **A group that does not exist and a group without a match** are the same in `Match`: `nullopt` (in C two different errors).
-6. **Checking UTF-8 in the text.** With `offset > 0` C checks only a part of the text: from `offset` moved back by the longest lookbehind. A nested lookbehind reaches further. The interpreter then does not see this further text and answers differently from JIT (`(*NO_JIT)(?<=\bab)c` from position 3 in `xabc` finds `c`), and JIT reads memory before the text when the UTF-8 is bad. The wrapper first checks the whole text once, and then calls C with `PCRE2_NO_UTF_CHECK`. So bad UTF-8 before `offset` is an error also where C would not notice it.
+6. **Checking UTF-8 in the text.** With `offset > 0` C checks only a part of the text before `offset`. The wrapper first checks the whole text once, and then calls C with `PCRE2_NO_UTF_CHECK`. So bad UTF-8 before `offset` is an error also where C would not notice it, and the answer with JIT and without it is the same.
 
 </details>
 
