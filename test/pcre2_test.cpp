@@ -31,10 +31,9 @@
 //     (undefined behaviour). The error is the same: PCRE2_ERROR_BADOFFSET.
 //  4. A moved-from Regex or Matches gives PCRE2_ERROR_NULL; C has no such object.
 //  5. A group that does not exist and a group that is not set are both nullopt (C: NOSUBSTRING and UNSET).
-//  6. UTF-8 in the subject is checked once, all of it. From an offset > 0 C checks only the part back by the longest
-//     lookbehind, but nested lookbehinds and \X look further back. There the interpreter gives another answer than the
-//     JIT, and on invalid bytes the JIT reads memory in front of the subject. So the C side of the comparison is C with
-//     PCRE2_NO_UTF_CHECK after a check of the whole subject, as in pcre2_substitute.
+//  6. UTF-8 in the subject is checked once, all of it. From an offset > 0 C checks only a part, and the interpreter can
+//     give another answer than the JIT. So the C side of the comparison is C with PCRE2_NO_UTF_CHECK after a check of
+//     the whole subject, as in pcre2_substitute.
 
 using pcre2::Option;
 using pcre2::Regex;
@@ -494,8 +493,7 @@ int main()
         assert(*all.next() && !*all.next() && !*re->match(subject, 3));
     }
     for (const std::string_view pattern : {"(?<=(?<=x)ab)c|"sv, "(*NO_JIT)(?<=(?<=x)ab)c|"sv, "(*UTF)(?<=(?<=x)ab)c|"sv}) {
-        // The nested lookbehind steps back over \x80, a byte that never starts a character, and out of the subject.
-        // C does not look at that byte before it matches from offset 3; never run that in C with JIT.
+        // Invalid UTF-8 in front of the offset is an error for every pattern. Only the wrapper runs here, not C.
         const std::vector<char> subject = exact("\x80" "abc");
         const auto re = Regex::compile(pattern, Option::utf);
         auto all = re->matches(view(subject), 3);
